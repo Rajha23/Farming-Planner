@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Farming Planner — Maximize crop yield using Knapsack DP, Greedy Scheduling, and Graph-based Crop Rotation algorithms. Algorithm Mini Project Batch 16, SDG 2.">
+  <title>🌾 Farming Planner — Maximize Crop Yield</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" id="navbar">
+    <a href="#" class="nav-brand" onclick="navigateTo('dashboard');return false;">
+      <span>🌾 FarmPlanner</span>
+    </a>
+    <div class="nav-links">
+      <button class="nav-link active" data-section="dashboard">🏠 Home</button>
+      <button class="nav-link" data-section="knapsack-section">🎒 Optimizer</button>
+      <button class="nav-link" data-section="scheduler-section">📅 Scheduler</button>
+      <button class="nav-link" data-section="rotation-section">🔄 Rotation</button>
+    </div>
+  </nav>
+
+  <!-- ========== DASHBOARD ========== -->
+  <div class="section active" id="dashboard">
+    <div class="hero">
+      <div class="hero-badge">🎯 SDG 2 — Zero Hunger &nbsp;|&nbsp; Algorithm Mini Project &nbsp;|&nbsp; Batch 16</div>
+      <h1>Farming Planner</h1>
+      <p>Maximize crop yield using algorithmic optimization. Select the best crops, schedule planting seasons, and plan rotations for sustainable farming.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-primary pulse" onclick="navigateTo('knapsack-section')">🚀 Start Optimizing</button>
+        <button class="btn btn-secondary" onclick="navigateTo('rotation-section')">🔄 Plan Rotation</button>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="stat-value">24</div>
+          <div class="stat-label">Indian Crops</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">4</div>
+          <div class="stat-label">Algorithms</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">3</div>
+          <div class="stat-label">Seasons</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">O(n×W)</div>
+          <div class="stat-label">DP Complexity</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Algorithm Cards -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.2rem;margin-top:2rem;">
+      <div class="glass-card" style="cursor:pointer;" onclick="navigateTo('knapsack-section')">
+        <h3 style="color:var(--green-400);">🎒 0/1 Knapsack (DP)</h3>
+        <p style="font-size:0.85rem;color:var(--text-secondary);margin-top:0.5rem;">Select the optimal combination of crops given limited land, budget, and water supply. Uses Dynamic Programming for exact solution.</p>
+        <div class="complexity-badge" style="margin-top:0.8rem;">O(n × W)</div>
+      </div>
+      <div class="glass-card" style="cursor:pointer;" onclick="navigateTo('knapsack-section')">
+        <h3 style="color:var(--gold-400);">💰 Fractional Knapsack</h3>
+        <p style="font-size:0.85rem;color:var(--text-secondary);margin-top:0.5rem;">Allocate fractional land to crops using greedy approach. Sorts by profit density and greedily fills available land.</p>
+        <div class="complexity-badge" style="margin-top:0.8rem;">O(n log n)</div>
+      </div>
+      <div class="glass-card" style="cursor:pointer;" onclick="navigateTo('scheduler-section')">
+        <h3 style="color:var(--sky-400);">📅 Activity Selection</h3>
+        <p style="font-size:0.85rem;color:var(--text-secondary);margin-top:0.5rem;">Schedule non-overlapping crops across plots throughout the year. Greedy activity selection maximizes harvests.</p>
+        <div class="complexity-badge" style="margin-top:0.8rem;">O(n log n)</div>
+      </div>
+      <div class="glass-card" style="cursor:pointer;" onclick="navigateTo('rotation-section')">
+        <h3 style="color:var(--orange-400);">🔄 Graph BFS/DFS</h3>
+        <p style="font-size:0.85rem;color:var(--text-secondary);margin-top:0.5rem;">Build a crop compatibility graph and traverse it using BFS/DFS to find optimal multi-season rotation paths.</p>
+        <div class="complexity-badge" style="margin-top:0.8rem;">O(V + E)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== KNAPSACK SECTION ========== -->
+  <div class="section" id="knapsack-section">
+    <h2 class="section-title">🎒 Crop Optimizer</h2>
+    <p class="section-subtitle">Select the best combination of crops to maximize profit within your constraints</p>
+
+    <!-- Algorithm Type Tabs -->
+    <div class="algo-tabs">
+      <button class="algo-tab active" data-algo="01" onclick="setAlgoType(this,'01')">0/1 Knapsack (DP)</button>
+      <button class="algo-tab" data-algo="fractional" onclick="setAlgoType(this,'fractional')">Fractional Knapsack (Greedy)</button>
+    </div>
+
+    <!-- Input Form -->
+    <div class="glass-card">
+      <div class="card-header"><h3>⚙️ Farm Parameters</h3></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Available Land (acres)</label>
+          <input type="number" id="knapsack-land" min="1" max="100" value="10">
+        </div>
+        <div class="form-group">
+          <label>Budget (₹)</label>
+          <input type="number" id="knapsack-budget" min="10000" step="10000" value="200000">
+        </div>
+        <div class="form-group">
+          <label>Water Supply (L/day)</label>
+          <input type="number" id="knapsack-water" min="1000" step="1000" value="50000">
+        </div>
+        <div class="form-group">
+          <label>Season Filter</label>
+          <select id="knapsack-season">
+            <option value="">All Seasons</option>
+            <option value="Kharif">Kharif (Jun–Oct)</option>
+            <option value="Rabi">Rabi (Nov–Mar)</option>
+            <option value="Zaid">Zaid (Mar–Jun)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crop Selection -->
+    <div class="glass-card">
+      <div class="card-header">
+        <h3>🌱 Select Crops</h3>
+        <div>
+          <button class="btn btn-secondary" onclick="selectAllCrops()" style="font-size:0.8rem;padding:6px 14px;">Select All</button>
+        </div>
+      </div>
+      <div class="crop-grid" id="crop-selection-grid"></div>
+    </div>
+
+    <!-- Run Button -->
+    <div style="text-align:center;margin:1.5rem 0;">
+      <button class="btn btn-gold" onclick="runKnapsack()" style="font-size:1rem;padding:14px 40px;">
+        ⚡ Run Algorithm
+      </button>
+    </div>
+
+    <!-- Results -->
+    <div id="knapsack-results" style="display:none;">
+      <div class="glass-card">
+        <div class="card-header"><h3>📊 Optimization Results</h3></div>
+        <div class="results-grid" id="knapsack-metrics"></div>
+        <div id="knapsack-table"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header"><h3>📈 Visualizations</h3></div>
+        <div class="charts-row">
+          <div class="chart-container" id="knapsack-pie"></div>
+          <div class="chart-container" id="knapsack-dp-table"></div>
+        </div>
+      </div>
+
+      <div class="glass-card" id="knapsack-trace"></div>
+    </div>
+  </div>
+
+  <!-- ========== SCHEDULER SECTION ========== -->
+  <div class="section" id="scheduler-section">
+    <h2 class="section-title">📅 Season Scheduler</h2>
+    <p class="section-subtitle">Plan crop planting across seasons using Greedy Activity Selection</p>
+
+    <div class="glass-card">
+      <div class="card-header"><h3>⚙️ Scheduling Parameters</h3></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Number of Plots</label>
+          <input type="number" id="scheduler-plots" min="1" max="10" value="3">
+        </div>
+        <div class="form-group">
+          <label>Season Filter</label>
+          <select id="scheduler-season">
+            <option value="">All Seasons</option>
+            <option value="Kharif">Kharif (Jun–Oct)</option>
+            <option value="Rabi">Rabi (Nov–Mar)</option>
+            <option value="Zaid">Zaid (Mar–Jun)</option>
+          </select>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:1rem;">
+        <button class="btn btn-gold" onclick="runScheduler()">⚡ Generate Schedule</button>
+      </div>
+    </div>
+
+    <div id="scheduler-results" style="display:none;">
+      <div class="glass-card">
+        <div class="card-header"><h3>📊 Schedule Results</h3></div>
+        <div class="results-grid" id="scheduler-metrics"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header"><h3>📅 Annual Crop Calendar</h3></div>
+        <div class="chart-container" id="scheduler-gantt"></div>
+        <div id="scheduler-list"></div>
+      </div>
+
+      <div class="glass-card" id="scheduler-trace"></div>
+    </div>
+  </div>
+
+  <!-- ========== ROTATION SECTION ========== -->
+  <div class="section" id="rotation-section">
+    <h2 class="section-title">🔄 Crop Rotation Planner</h2>
+    <p class="section-subtitle">Find optimal multi-season rotation paths using Graph BFS/DFS</p>
+
+    <div class="glass-card">
+      <div class="card-header"><h3>⚙️ Rotation Parameters</h3></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Starting Crop</label>
+          <select id="rotation-start"></select>
+        </div>
+        <div class="form-group">
+          <label>Max Seasons</label>
+          <input type="number" id="rotation-depth" min="2" max="8" value="4">
+        </div>
+      </div>
+      <div class="algo-tabs" style="margin-top:1rem;">
+        <button class="algo-tab rotation-tab active" data-method="bfs" onclick="setRotationMethod(this,'bfs')">BFS (Shortest Path)</button>
+        <button class="algo-tab rotation-tab" data-method="dfs" onclick="setRotationMethod(this,'dfs')">DFS (All Paths)</button>
+      </div>
+      <div style="text-align:center;margin-top:1rem;">
+        <button class="btn btn-gold" onclick="runRotation()">⚡ Find Rotations</button>
+      </div>
+    </div>
+
+    <!-- Graph Visualization -->
+    <div class="glass-card">
+      <div class="card-header"><h3>🕸️ Crop Compatibility Graph</h3></div>
+      <div class="chart-container" id="rotation-graph"></div>
+    </div>
+
+    <div id="rotation-results" style="display:none;">
+      <div class="glass-card">
+        <div class="card-header"><h3>🔄 Best Rotation Path</h3></div>
+        <div id="rotation-path-display"></div>
+        <div class="results-grid" id="rotation-metrics"></div>
+      </div>
+
+      <div class="glass-card" id="rotation-health"></div>
+
+      <div class="glass-card">
+        <div id="rotation-all-paths"></div>
+      </div>
+
+      <div class="glass-card" id="rotation-trace"></div>
+    </div>
+  </div>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <p>🌾 <strong>Farming Planner</strong> — Algorithm Mini Project | Batch 16 | SDG 2: Zero Hunger</p>
+    <div class="team-info">
+      <span class="team-member"><strong>Sedhu S</strong> (814724104140)</span>
+      <span class="team-member"><strong>Vijaya Rajha K</strong> (814724104167)</span>
+    </div>
+    <p style="margin-top:0.5rem;font-size:0.75rem;">Built with 💚 using Dynamic Programming, Greedy Algorithms & Graph Traversal</p>
+  </footer>
+
+  <!-- Scripts (order matters) -->
+  <script src="js/data/crops.js"></script>
+  <script src="js/algorithms/knapsack.js"></script>
+  <script src="js/algorithms/greedy.js"></script>
+  <script src="js/algorithms/graph.js"></script>
+  <script src="js/visualization/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
